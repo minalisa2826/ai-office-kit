@@ -12,16 +12,57 @@ Claude Code 안에 **나만의 산업분석 AI 사무실**을 차리는 키트�
                          결재(승인·수정 요청)는 사람만 ◀─┘
 ```
 
-## 준비물
+## 설치 전 준비 (꼭 먼저)
 
-| 준비물 | 왜 필요한가 |
+### 꼭 있어야 하는 것
+
+| 무엇 | 왜 필요한가 |
 |---|---|
-| Claude 데스크톱 앱 (Code 탭) | 관제실 아티팩트와 예약 작업을 쓰려면 필요해요. 터미널만 쓰면 `/start-job`만 쓸 수 있어요 |
-| Node.js 18 이상 | 관제실 화면을 만들고 설치를 점검하는 스크립트 |
+| Claude 데스크톱 앱 (Code 탭) + 유료 Claude 요금제 | Claude Code·관제실 아티팩트·예약 작업. 터미널만 쓰면 `/start-job`만 쓸 수 있어요 |
+| **Node.js 18 이상** (npm 포함) | 설정 반영·설치 점검·관제실 화면 스크립트, 그리고 **팀원 권한 검사**가 모두 node로 돌아요. 없으면 팀원이 파일을 쓸 때마다 오류가 나요 |
+| **Python 3 + python-pptx** | 덱 스킬의 마감 검사(finalize·lint)와 덱 글자 파일 뽑기 |
 | 선생님께 받은 **덱 스킬** | 포트폴리오 제작자가 이 스킬 그대로 덱을 만들어요. 먼저 설치해 두세요 |
-| 노션 계정과 **빈 페이지 하나** | 업무함·단계 기록·산출물함 표가 이 페이지 아래에 만들어져요 |
-| (Windows) PowerPoint | 덱 장 그림을 뽑아 품질을 점검해요. 없으면 글자만으로 점검해요 |
-| Python + python-pptx | 덱 글자 파일을 뽑을 때 써요 (덱 스킬이 요구하면 함께 설치) |
+| 노션 계정과 **빈 페이지 하나** | 업무함·단계 기록·산출물함 표가 이 페이지 아래에 만들어져요 (무료 계정 가능) |
+
+### 있으면 좋은 것
+
+| 무엇 | 없으면 |
+|---|---|
+| (Windows) PowerPoint | 덱 장 그림을 못 뽑아 글자로만 품질을 점검해요 (맥은 LibreOffice가 대신) |
+| Claude in Chrome 확장 | "실제 모드(공개 웹 자료)"를 못 써요. 실습 모드는 괜찮아요 |
+| Git | 괜찮아요. ZIP으로 받으면 돼요 |
+
+### 설치 명령
+
+**Windows** (PowerShell에서 한 줄씩. 설치 뒤 PowerShell과 Claude 앱을 껐다 켜기)
+```powershell
+winget install OpenJS.NodeJS.LTS
+```
+```powershell
+winget install Python.Python.3.12
+```
+```powershell
+pip install python-pptx
+```
+
+**맥** (터미널. [Homebrew](https://brew.sh)가 없으면 nodejs.org·python.org에서 설치 파일로 받아도 돼요)
+```bash
+brew install node python
+```
+```bash
+pip3 install python-pptx
+```
+
+**덱 노드 패키지** (pptxgenjs·react·react-dom·react-icons·sharp): 따로 설치하지 않아도 돼요. 제작자가 첫 덱을 만들 때 덱 빌드 폴더(`~/.cache/office-deckbuild`)에 설치해요. 인터넷만 되면 돼요.
+
+설치가 됐는지 확인:
+```powershell
+node --version
+```
+```powershell
+python -c "import pptx; print('python-pptx OK')"
+```
+(맥은 `python3`)
 
 ## 설치 (5단계)
 

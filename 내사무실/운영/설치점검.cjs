@@ -15,6 +15,9 @@ const wa = (k, m) => { warn++; rows.push(['⚠️', k, m]); };
 // 1) Node
 const major = Number(process.versions.node.split('.')[0]);
 major >= 18 ? ok('Node.js', process.versions.node) : no('Node.js', process.versions.node + ' (18 이상 필요)');
+const sh = (c, args) => spawnSync(c, args, { encoding: 'utf8', shell: process.platform === 'win32' });
+const npm = sh('npm', ['--version']);
+npm.status === 0 ? ok('npm', npm.stdout.trim()) : no('npm', '없음 → Node.js를 다시 설치하세요 (README 설치 전 준비)');
 
 // 2) 필수 파일
 const need = ['CLAUDE.md', '.claude/settings.json', '.claude/workflows/industry-office.js',
@@ -100,8 +103,18 @@ try { A = JSON.parse(read(path.join(OPS, '아티팩트.json'))); } catch { }
 A.slug ? ok('관제실 게시', '게시함') : wa('관제실 게시', '아직 안 함 (선택: office-setup 11단계)');
 
 // 11) 덱 만들기 도구 (덱 스킬이 쓰는 경우만 필요)
-const py = ['python', 'python3', 'py'].map(c => spawnSync(c, ['-c', 'import pptx;print(pptx.__version__)'], { encoding: 'utf8' })).find(r => r.status === 0);
-py ? ok('python-pptx', py.stdout.trim()) : wa('python-pptx', '없음. 덱 글자 파일을 뽑을 때 필요: pip install python-pptx');
+const pyBin = ['python', 'python3', 'py'].find(c => { const r = spawnSync(c, ['-c', 'import sys;print(sys.version_info[0])'], { encoding: 'utf8' }); return r.status === 0 && r.stdout.trim() === '3'; });
+if (!pyBin) no('Python 3', '없음 → Windows: winget install Python.Python.3.12 / 맥: brew install python');
+else {
+  ok('Python 3', pyBin);
+  const py = spawnSync(pyBin, ['-c', 'import pptx;print(pptx.__version__)'], { encoding: 'utf8' });
+  py.status === 0 ? ok('python-pptx', py.stdout.trim()) : no('python-pptx', '없음 → pip install python-pptx (맥은 pip3)');
+}
+// 덱 노드 패키지: 제작자가 첫 덱 때 설치하므로 없으면 안내만
+const DB = path.join(os.homedir(), '.cache', 'office-deckbuild');
+const pk = ['pptxgenjs', 'react', 'react-dom', 'react-icons', 'sharp'];
+const pkMissing = pk.filter(p => !has(path.join(DB, 'node_modules', p)));
+pkMissing.length ? wa('덱 노드 패키지', '아직 없음(' + pkMissing.join(', ') + '). 첫 덱 때 제작자가 ~/.cache/office-deckbuild에 설치해요') : ok('덱 노드 패키지', pk.join(', '));
 const ppt = process.platform === 'win32' && ['C:/Program Files/Microsoft Office/root/Office16/POWERPNT.EXE', 'C:/Program Files (x86)/Microsoft Office/root/Office16/POWERPNT.EXE'].some(has);
 const soffice = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['soffice'], { encoding: 'utf8' }).status === 0;
 ppt ? ok('장 그림', 'PowerPoint 있음') : soffice ? ok('장 그림', 'LibreOffice 있음') : wa('장 그림', 'PowerPoint·LibreOffice 없음 → 글자로만 품질 점검 (확인 필요)');

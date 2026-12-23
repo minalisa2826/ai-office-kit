@@ -19,7 +19,13 @@ description: 산업분석 AI 사무실 키트를 학생 컴퓨터에 설치하�
 
 ## 0. 시작 (묻지 않고)
 1. 이 폴더에 `CLAUDE.md`, `.claude/agents/`, `내사무실/운영/설정적용.cjs`가 있는지 본다. 없으면 "키트 폴더를 Code 탭 작업 폴더로 열어 주세요"라고 말하고 멈춘다.
-2. `node --version`을 돌린다. 18 미만이거나 없으면 Node.js LTS 설치를 안내하고 기다린다.
+2. **필수 프로그램 확인.** 아래를 차례로 돌려 표로 보여 준다(✅/❌).
+   - `node --version` → 18 이상, `npm --version` → 있음
+   - `python --version`(맥은 `python3`) → 3 이상
+   - `python -c "import pptx"`(맥은 `python3`) → 오류 없음
+   하나라도 ❌면 README "설치 전 준비"의 그 줄 명령을 보여 주고(Windows는 `winget install OpenJS.NodeJS.LTS`, `winget install Python.Python.3.12`, `pip install python-pptx` / 맥은 `brew install node python`, `pip3 install python-pptx`), "설치한 뒤 PowerShell(터미널)과 Claude 앱을 껐다 켜고 '설치했어'라고 말해 주세요"라고 하고 **기다린다**. python-pptx는 학생이 허락하면 직접 `pip install python-pptx`를 돌려도 된다. Node가 없으면 다음 단계로 가지 않는다(팀원 권한 검사가 node로 돌기 때문).
+   - 덱 노드 패키지(pptxgenjs·react·react-dom·react-icons·sharp)는 지금 설치하지 않는다. 제작자가 첫 덱 때 `~/.cache/office-deckbuild`에 설치한다고 한 줄 알린다.
+   - Windows면 PowerPoint가 있는지, 맥이면 LibreOffice(`soffice`)가 있는지 알려 준다(없어도 진행, 장 그림 점검만 빠짐).
 3. `내사무실/설정.json`을 읽는다. `적용시각`이 있으면 **설정 바꾸기 모드**다: 지금 설정을 표로 보여 주고 "바꿀 항목 번호를 알려 주세요"라고 묻고, 고른 질문만 다시 한다.
 4. 처음이면 한 줄로 알린다: "질문 8개에 답하면 사무실이 차려져요. 그다음 노션·관제실·예약 작업을 차례로 연결해요."
 
