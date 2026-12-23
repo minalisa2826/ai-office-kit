@@ -1,0 +1,13 @@
+# 학생 개인 결과와 기록 (저장소에 올리지 않음)
+내사무실/산출물/*
+!내사무실/산출물/.gitkeep
+내사무실/운영/상태.json
+내사무실/운영/권한검사.log
+내사무실/운영/server.pid
+내사무실/운영.html
+내사무실/운영-아티팩트.html
+*.tmp
+node_modules/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
