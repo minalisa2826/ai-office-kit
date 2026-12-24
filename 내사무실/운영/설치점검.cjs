@@ -24,7 +24,7 @@ const need = ['CLAUDE.md', '.claude/settings.json', '.claude/workflows/industry-
   ...['fact-checker', 'industry-analyst', 'industry-researcher', 'portfolio-deck-maker'].map(a => `.claude/agents/${a}.md`),
   ...['industry-analysis', 'industry-deck-brief', 'industry-research', 'office-director', 'office-queue', 'office-setup', 'start-job'].map(s => `.claude/skills/${s}/SKILL.md`),
   '내사무실/업무맵.md', '내사무실/설정.json', '내사무실/가상사례/산업분석/시장자료.csv',
-  ...['build-ops.cjs', 'bridge.js', 'office.js', 'office.html', 'office.css', 'jarvis-engine.js', '권한검사.cjs', '상태저장.cjs', '결과정리.cjs', '기록재생.cjs', '설정적용.cjs'].map(f => '내사무실/운영/' + f)];
+  ...['build-ops.cjs', 'bridge.js', 'office.js', 'office.html', 'office.css', 'jarvis-engine.js', '권한검사.cjs', '상태저장.cjs', '결과정리.cjs', '기록재생.cjs', '설정적용.cjs', '추천스킬.json'].map(f => '내사무실/운영/' + f)];
 const missing = need.filter(f => !has(path.join(ROOT, f)));
 missing.length ? no('필수 파일', '없음: ' + missing.join(', ')) : ok('필수 파일', need.length + '개 모두 있음');
 
@@ -44,23 +44,31 @@ else if (!new RegExp('^\\s+-\\s+' + deck.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') 
 else if (leftover.length) no('덱 스킬 연결', '"덱스킬-미정"이 남은 파일: ' + leftover.join(', '));
 else ok('덱 스킬 연결', '제작자 필수 스킬 = ' + deck);
 
-// 5) 덱 스킬이 이 컴퓨터에 있는지 (claude.ai에서 켠 스킬은 폴더에 없을 수 있음)
-if (deck) {
-  const short = deck.includes(':') ? deck.split(':').pop() : deck;
-  const hits = [];
+// 5) 덱 스킬·추가 스킬이 이 컴퓨터에 있는지 (Claude 앱 기본 스킬은 폴더에 없을 수 있음)
+function skillFound(name) {
+  const short = name.includes(':') ? name.split(':').pop() : name;
   const roots = [path.join(os.homedir(), '.claude', 'skills'), path.join(ROOT, '.claude', 'skills'), path.join(os.homedir(), '.claude', 'plugins')];
+  let hit = false;
   function find(dir, depth) {
-    if (depth > 7 || hits.length || !has(dir)) return;
+    if (depth > 7 || hit || !has(dir)) return;
     let list = []; try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const e of list) {
-      if (!e.isDirectory() || e.name === 'node_modules' || e.name.startsWith('.git')) continue;
+      if (!e.isDirectory() || e.name === 'node_modules' || e.name.startsWith('.')) continue;
       const q = path.join(dir, e.name);
-      if (e.name === short && has(path.join(q, 'SKILL.md'))) { hits.push(q); return; }
+      if (e.name === short && has(path.join(q, 'SKILL.md'))) { hit = true; return; }
       find(q, depth + 1);
     }
   }
   roots.forEach(r => find(r, 0));
-  hits.length ? ok('덱 스킬 설치', '찾음') : wa('덱 스킬 설치', '이 컴퓨터 스킬 폴더에서 못 찾음. Claude 앱에서 켠 스킬이면 괜찮아요 · 확인 필요');
+  return hit;
+}
+if (deck) skillFound(deck) ? ok('덱 스킬 설치', '찾음') : wa('덱 스킬 설치', '이 컴퓨터 스킬 폴더에서 못 찾음. Claude 앱에서 켠 스킬이면 괜찮아요 · 확인 필요');
+const extra = Object.entries(S.추가스킬 || {}).flatMap(([k, l]) => (Array.isArray(l) ? l : []).map(n => [k, n]));
+if (!extra.length) ok('추가 스킬', '없음');
+else {
+  const notFound = extra.filter(([, n]) => !skillFound(n));
+  const label = extra.map(([k, n]) => k + ' ' + n).join(' · ');
+  notFound.length ? wa('추가 스킬', label + ' → 폴더에서 못 찾음: ' + notFound.map(x => x[1]).join(', ') + ' (앱 기본 스킬이면 괜찮아요 · 확인 필요)') : ok('추가 스킬', label);
 }
 
 // 6) 팀원 모델
