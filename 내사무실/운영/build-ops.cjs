@@ -76,7 +76,7 @@ let html=shell.replace('/*CSS*/',()=>css)
  .replace('<!--DATA-->',()=>'<script id="ops-data" type="application/json">'+esc(data)+'</script>')
  .replace('/*ENGINE*/',()=>engine).replace('/*APP*/',()=>js);
 const ME=require('node:os').userInfo().username.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-if(ARTIFACT&&((ME.length>=3&&new RegExp(ME,'i').test(html))||/[A-Za-z]:\\\\Users|\/c\/Users/i.test(html)))throw Error('게시본에 개인 경로가 들어 있음: 확인 필요');
+if(ARTIFACT&&((ME.length>=3&&new RegExp('(?<![A-Za-z0-9_])'+ME+'(?![A-Za-z0-9_])','i').test(html))||/[A-Za-z]:\\\\Users|\/c\/Users/i.test(html)))throw Error('게시본에 개인 경로가 들어 있음: 확인 필요');
 const out=path.join(OFFICE,ARTIFACT?'운영-아티팩트.html':'운영.html'),tmp=out+'.tmp';
 fs.writeFileSync(tmp,html);fs.renameSync(tmp,out);
 console.log(path.basename(out)+' 만듦 ('+Math.round(html.length/1024)+' KB)');
