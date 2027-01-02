@@ -75,8 +75,18 @@ const shell=read(path.join(OPS,'office.html'));
 let html=shell.replace('/*CSS*/',()=>css)
  .replace('<!--DATA-->',()=>'<script id="ops-data" type="application/json">'+esc(data)+'</script>')
  .replace('/*ENGINE*/',()=>engine).replace('/*APP*/',()=>js);
-const ME=require('node:os').userInfo().username.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-if(ARTIFACT&&((ME.length>=3&&new RegExp(ME,'i').test(html))||/[A-Za-z]:\\\\Users|\/c\/Users/i.test(html)))throw Error('게시본에 개인 경로가 들어 있음: 확인 필요');
+// 개인 경로 검사: 계정 이름 '낱말'이 아니라 '경로 모양'으로 본다.
+// (계정 이름이 user·min·home·test처럼 화면 코드의 평범한 낱말과 겹쳐도 게시본이 만들어지게)
+const OS=require('node:os'),reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ME=reEsc(OS.userInfo().username),HOME=OS.homedir();
+const 개인경로=[
+ /[A-Za-z]:(?:\\+|\/)Users(?:\\+|\/)/i,                  // C:\Users\ · C:\\Users\\ · C:/Users/
+ /\/c\/Users\//i,                                         // Git Bash 모양
+ new RegExp('[\\\\/](?:Users|home)(?:\\\\+|\\/)'+ME+'(?![\\w-])','i'), // /home/<계정> · \Users\<계정>
+ ...[HOME,HOME.replace(/\\/g,'/'),HOME.replace(/\\/g,'\\\\')].filter(h=>h.length>=6).map(h=>new RegExp(reEsc(h)+'(?![\\w-])','i')),
+];
+const 걸린것=ARTIFACT?개인경로.find(re=>re.test(html)):null;
+if(걸린것)throw Error('게시본에 개인 경로가 들어 있음: 확인 필요 ('+((html.match(걸린것)||[''])[0]).slice(0,40)+')');
 const out=path.join(OFFICE,ARTIFACT?'운영-아티팩트.html':'운영.html'),tmp=out+'.tmp';
 fs.writeFileSync(tmp,html);fs.renameSync(tmp,out);
 console.log(path.basename(out)+' 만듦 ('+Math.round(html.length/1024)+' KB)');
